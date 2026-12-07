@@ -1,4 +1,4 @@
-name: COLA Studio Tests
+name: COLA Studio Tests and Pilot Render
 on:
   push:
     branches: [main]
@@ -6,8 +6,9 @@ on:
     branches: [main]
   workflow_dispatch:
 jobs:
-  tests:
+  tests-and-pilot:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,5 +16,16 @@ jobs:
           python-version: "3.11"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python -m pip install -r requirements.txt
-      - run: python -m unittest discover -s tests -v
-      - run: python render_episode.py --help
+      - name: Run automated tests
+        run: python -m unittest discover -s tests -v
+      - name: Check command-line interface
+        run: python render_episode.py --help
+      - name: Render the Lebanese Arabic pilot
+        run: python render_episode.py --backend edge --output output/pilot
+      - name: Upload pilot audio and captions
+        uses: actions/upload-artifact@v4
+        with:
+          name: COLA-Pilot-Audio-and-Captions
+          path: output/pilot/
+          if-no-files-found: error
+          retention-days: 14
