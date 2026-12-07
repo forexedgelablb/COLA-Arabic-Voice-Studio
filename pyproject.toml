@@ -1,0 +1,6 @@
+[project]
+name = "cola-arabic-voice-studio"
+version = "1.0.0"
+description = "Free-first Lebanese Arabic multi-character voice commentary studio"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "soundfile>=0.12", "edge-tts>=7.0.0"]
